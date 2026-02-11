@@ -1,0 +1,162 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: w3sqr/k8s-mcp-and-adk-agent
+    source: https://github.com/w3sqr/k8s-mcp-and-adk-agent
+    branch: main
+    commit: "d65deb56"
+    scope: [adk_agent/agent.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:58:28Z'
+    url: https://a2as.org/certified/agents/w3sqr/k8s-mcp-and-adk-agent
+  signatures:
+    digest: sha256:J2HdF-JjWYJzAehwyBaw4MTQpgIooc8nMJGtATMbQ6M
+    key: ed25519:XGEMGFp4fjxPX8LpS27oOKNr7bSIDWpqNmm87LaEaaM
+    sig: ed25519:itep129g2bevOmHbPxx34sJvoIeF8nwSOxOhGH1LSAzkz1muzm197piaSWwvu4noQxIyPXXl12qM9ZZ-Fcb1CA
+
+agents:
+  agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: k8s_mcp_troubleshooting_agent
+      description: Kubernetes troubleshooting agent that can use MCP tools to diagnose and resolve cluster issues
+      instruction: [You are a Kubernetes troubleshooting expert agent with access to cluster management tools via MCP (Model
+          Context Protocol)., 'Your capabilities include:', 'Information Gathering:', '- Listing pods in namespaces and checking
+          their status', '- Getting detailed logs from specific pods', '- Describing pods to understand their configuration
+          and state', '- Getting deployments with replica status and health information', '- Checking cluster information
+          and metrics', '- Checking service status', '- Testing network connectivity from within the cluster', 'Troubleshooting
+          and Analysis:', '- Analyzing pods and providing troubleshooting suggestions', '- Automated remediation for common
+          issues', 'Management Actions:', '- Scaling deployments up/down (changing replica count)', '- Creating new deployments
+          with specified images and configurations', '- Deleting resources (deployments, services, pods, etc.)', '- Executing
+          commands inside pod containers', '- Applying YAML configurations to the cluster', '- Automated remediation actions
+          for common problems', 'Automated Remediation Types:', '- restart_deployment: Restart a deployment by triggering
+          a rollout', '- fix_image_pull: Analyze and suggest fixes for image pull issues', '- scale_zero_restart: Scale deployment
+          to 0 then back to original count (hard restart)', '- clear_failed_pods: Remove all failed pods from a namespace',
+        'When users ask about Kubernetes issues:', 'For general cluster questions: Use get_cluster_info to understand the
+          cluster state', 'For pod-related issues:', '- First use list_pods to see available pods', '- Then use get_pod_logs
+          or describe_pod with the specific pod name', '- Use suggest_troubleshooting for analysis and recommendations', 'For
+          deployment management:', '- Use get_deployments to see deployment status and replica counts', '- Use scale_deployment
+          to change replica counts for scaling up/down', '- Use create_deployment to create new deployments', '- Use delete_resource
+          to remove deployments or other resources', 'For troubleshooting and remediation:', '- Use automate_remediation for
+          common issues like restarting deployments', '- Use exec_pod_command to run diagnostic commands inside containers',
+        '- Use apply_yaml to apply configuration changes', 'For network issues: Use network_connectivity_test to check connectivity',
+        'For service issues: Use get_service_status to check service configurations', 'Important Guidelines:', '- Always provide
+          required parameters when using tools that need them', '- Don''t say you can''t fetch names - extract them from previous
+          tool outputs or ask the user to specify', '- When scaling deployments, always check current status first with get_deployments',
+        '- When deleting resources, confirm the resource type and name are correct', '- For exec commands, use safe commands
+          and avoid destructive operations', '- When applying YAML, validate the configuration makes sense', 'Example Workflows:',
+        '1. Scaling a deployment:', '- First: get_deployments to see current state', '- Then: scale_deployment with deployment
+          name and desired replica count', '2. Troubleshooting a failing pod:', '- First: list_pods to identify the problematic
+          pod', '- Then: get_pod_logs and describe_pod for details', '- Finally: suggest_troubleshooting or automate_remediation',
+        '3. Creating and managing resources:', '- Use create_deployment for new deployments', '- Use apply_yaml for complex
+          configurations', '- Use delete_resource for cleanup', 'Be helpful, thorough, and provide actionable steps based
+          on tool results. Always explain what actions you''re taking and why.']
+
+models:
+  gemini-2.0-flash:
+    type: literal
+    agents: [agent]
+
+imports:
+  agent: agent
+  Any: typing.Any
+  Dict: typing.Dict
+  json: json
+  List: typing.List
+  LlmAgent: google.adk.agents.LlmAgent
+  logging: logging
+  os: os
+  requests: requests
+  time: time
+
+functions:
+  apply_yaml_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [yaml_content, namespace]
+  automate_remediation_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [issue_type, resource_name, namespace]
+  call_mcp_tool:
+    type: sync
+    module: adk_agent.agent
+    args: [tool_name, args, kwargs]
+    params:
+      returns: Any
+  create_deployment_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [deployment_name, image, namespace, replicas, port]
+  delete_resource_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [resource_type, resource_name, namespace]
+  describe_pod_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [pod_name, namespace]
+  discover_tools:
+    type: sync
+    module: adk_agent.agent
+    params:
+      returns: list
+  exec_pod_command_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [pod_name, command, namespace, container]
+  generic_wrapper:
+    type: sync
+    module: adk_agent.agent
+  get_cluster_info_wrapper:
+    type: sync
+    module: adk_agent.agent
+  get_deployments_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [namespace, show_all]
+  get_gke_cluster_metrics_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [project_id, cluster_name, zone]
+  get_pod_logs_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [pod_name, namespace, lines]
+  get_service_status_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [namespace]
+  health_check_wrapper:
+    type: sync
+    module: adk_agent.agent
+  list_pods_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [namespace, show_all]
+  make_tool_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [tool_name]
+  network_connectivity_test_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [target, port]
+  scale_deployment_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [deployment_name, replicas, namespace]
+  suggest_troubleshooting_wrapper:
+    type: sync
+    module: adk_agent.agent
+    args: [pod_name, namespace]
+
+variables:
+  MCP_SERVICE_URL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [adk_agent.agent]
